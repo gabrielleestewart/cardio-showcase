@@ -6,6 +6,17 @@
 
 Cardio turns lecture slides and reading PDFs into study-ready flashcard decks, then tracks which cards a student keeps missing and builds practice sessions around them. A four-person team built it for UNC Chapel Hill's Foundations of Software Engineering course (COMP 423, Spring 2026).
 
+### Built With
+
+[![Python][Python]][Python-url]
+[![TypeScript][TypeScript]][TypeScript-url]
+[![Angular][Angular]][Angular-url]
+[![FastAPI][FastAPI]][FastAPI-url]
+[![PostgreSQL][PostgreSQL]][PostgreSQL-url]
+[![OpenAI][OpenAI]][OpenAI-url]
+[![Docker][Docker]][Docker-url]
+[![GitHub Actions][GitHubActions]][GitHubActions-url]
+
 **My part:** I built the part of Cardio that tracks what a student knows and turns it into targeted practice, from the data behind it to the study screens. I also tuned how the AI writes the flashcards and refined the interface.
 
 ### Demo video
@@ -57,8 +68,8 @@ An Angular frontend calls a layered FastAPI backend (routes, services, repositor
 
 ## My role
 
-- **Planning.** Performance tracking, which records what a student gets right or wrong, began as a stretch goal that I pushed for and drove to completion. I wrote its second-sprint requirements as tracked tasks.
-- **Performance tracking API.** Students mark each card correct or missed, with undo. Each card keeps running counts, updated atomically (two requests at once can't overwrite each other), and a mastery filter returns only new, missed, or mastered cards.
+- **Planning.** Performance tracking, which records what a student gets right or wrong, started as an optional extension in our Sprint 0 spec. I pushed to build it, and I wrote the user stories and its Sprint 2 tickets with acceptance criteria and dependencies.
+- **Performance tracking API.** Building on a teammate's first version, I rebuilt the API around explicit mark and unmark actions. Students mark each card correct or missed, with undo. Each card keeps running counts, updated atomically (two requests at once can't overwrite each other), and a mastery filter returns only new, missed, or mastered cards.
 - **Study and practice views (Angular).** The study session, the "practice cards that need mastering" mode, and the single-card and all-cards deck views, all wired to the tracking API.
 - **Per-session score.** I proposed and added a live tally ("5 right, 0 wrong, 0 to go") so a student sees how today's session went, not only lifetime totals.
 - **AI card generation.** I tested generation across repeated runs and different documents, then improved it for consistency, speed, and longer documents:
@@ -67,28 +78,17 @@ An Angular frontend calls a layered FastAPI backend (routes, services, repositor
   - Let the model read more than four times as much of a long document, and stopped padding short documents with filler cards.
   - Added timing logs and a faster default model.
 - **Interface.** Teammate Kennedy created the base design. I extended it with drag-and-drop upload and refined it with gradients that hold up in light and dark mode, highlights, and centered, well-grouped layouts.
-- **Backend and teamwork.** API models (the data shapes the app validates), set listing, and an authenticated upload service so users can only reach their own sets, plus automated tests. I also reviewed teammates' pull requests (proposed code changes) and helped fix their development environments.
+- **Backend and teamwork.** API models (the data shapes the app validates), set listing, and an authenticated upload service so users can only reach their own sets, plus automated tests. I also reviewed teammates' pull requests (proposed code changes) and helped fix their development environments, including catching a lost-update risk in a teammate's first performance-tracking version.
 
 ## Decision, status, and what's next
 
-**Decision.** I chose simple running totals of right and wrong answers for each card over a full per-user history: they give students the one signal they need, which cards to practice, in a feature small enough to test thoroughly.
+**Decision.** Our first implementation stored per-card counters. I kept that design, rebuilt the API around explicit mark and unmark actions with atomic updates, and closed the per-user state-table ticket because the counters already gave students the signal they needed.
 
 **Status.** Deployed on the course platform and demoed to classmates and instructors after each of two sprints. Their feedback confirmed students wanted performance tracking and asked for full slide decks and for reading content inside slide images. I widened how much of a document the model reads in response.
 
 **Limits.** Files are capped at 10 MB, text inside images is not read, counts are lifetime totals per card, and a study session restarts if you leave it. Cards were refined through repeated test runs on different documents but not formally evaluated, and generated cards can contain errors, so students should check them against their materials.
 
 **Next.** Reading text and exercises inside slide images, a higher file size limit, per-user history over time, saved sessions, and sorting cards by performance. Open questions: how consistent are cards across runs of the same document, and do they vary in accuracy by subject or by how a student words the focus prompt?
-
-### Built With
-
-[![Angular][Angular]][Angular-url]
-[![TypeScript][TypeScript]][TypeScript-url]
-[![FastAPI][FastAPI]][FastAPI-url]
-[![Python][Python]][Python-url]
-[![PostgreSQL][PostgreSQL]][PostgreSQL-url]
-[![OpenAI][OpenAI]][OpenAI-url]
-[![Docker][Docker]][Docker-url]
-[![GitHub Actions][GitHubActions]][GitHubActions-url]
 
 ## Team
 
