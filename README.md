@@ -92,7 +92,11 @@ An Angular frontend calls a layered FastAPI backend (routes, services, repositor
 
 ## Team
 
-Kennedy, Aniqa, Shruti, and me (Gabrielle).
+Built with [Kennedy Cameron](https://github.com/Kennedy12202), [Aniqa Ali](https://github.com/aniqaali), and [Shruti Patel](https://github.com/p-shruti). I'm Gabrielle.
+
+## Acknowledgments
+
+Thank you to [Kris Jordan](https://github.com/KrisJordan), who teaches COMP 423 at UNC Chapel Hill, for the course this project came out of.
 
 ## About this page
 
