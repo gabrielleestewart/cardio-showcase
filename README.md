@@ -1,10 +1,12 @@
 <a name="readme-top"></a>
 
-# Cardio: AI flashcards from your course materials
+<img src="https://capsule-render.vercel.app/api?type=waving&height=140&color=7BAFD4&text=Cardio&fontColor=13294B&fontSize=48&fontAlignY=32&desc=AI%20flashcards%20from%20your%20course%20materials&descAlignY=55&section=header" alt="Cardio: AI flashcards from your course materials" width="100%">
 
 [![Gabrielle's LinkedIn][g-linkedin-shield]][gabrielle-linkedin-url]
 
-Cardio turns lecture slides and reading PDFs into study-ready flashcard decks, then tracks which cards a student keeps missing and builds practice sessions around them. A four-person team built it for UNC Chapel Hill's Foundations of Software Engineering course (COMP 423, Spring 2026).
+**Nobody wants to spend study night typing flashcards.** Cardio makes them from your lecture slides and reading PDFs, then keeps bringing back the ones you miss.
+
+Our team of four built it as a new feature on an existing course website, for Foundations of Software Engineering (COMP 423) at UNC Chapel Hill in Spring 2026.
 
 ### Built With
 
@@ -17,39 +19,19 @@ Cardio turns lecture slides and reading PDFs into study-ready flashcard decks, t
 [![Docker][Docker]][Docker-url]
 [![GitHub Actions][GitHubActions]][GitHubActions-url]
 
-**My part:** I built the part of Cardio that tracks what a student knows and turns it into targeted practice, from the data behind it to the study screens. I also tuned how the AI writes the flashcards and refined the interface.
-
 ### Demo video
 
 <a href="https://www.youtube.com/watch?v=qAdg9gOFjnE">
   <img src="https://img.youtube.com/vi/qAdg9gOFjnE/hqdefault.jpg" alt="Watch the Cardio demo on YouTube" width="480">
 </a>
 
-## The problem
-
-Making flashcards by hand from dense slides and chapter PDFs takes time that could go to studying. Cardio builds the deck from the material itself, so study time goes to active recall (testing yourself instead of rereading) on the cards a student actually struggles with.
-
 ## What it does
 
 <table>
   <tr>
     <td width="33%" valign="top">
-      <img src="screenshots/01-landing.png" alt="Cardio landing page" width="100%"><br>
-      <b>Landing page.</b> Light and dark themes, with a clear path to upload or open the library.
-    </td>
-    <td width="33%" valign="top">
-      <img src="screenshots/02-library.png" alt="Library grid of flashcard sets" width="100%"><br>
-      <b>Library.</b> Every set in one grid, with inline rename and delete with confirmation.
-    </td>
-    <td width="33%" valign="top">
       <img src="screenshots/03-upload.png" alt="Upload screen with set name and optional prompt" width="100%"><br>
-      <b>Upload.</b> Drag and drop a PDF or PowerPoint, name the set, and optionally add a prompt such as "focus on definitions." Progress updates live, and a failure shows a clear message.
-    </td>
-  </tr>
-  <tr>
-    <td width="33%" valign="top">
-      <img src="screenshots/04-deck-views.png" alt="All-cards deck view" width="100%"><br>
-      <b>Deck views.</b> Flip through one card at a time or see the whole deck on one screen.
+      <b>Upload.</b> Drag and drop a PDF or PowerPoint, name the deck, and optionally add a prompt such as "focus on definitions." Progress updates live, and a failure shows a clear message.
     </td>
     <td width="33%" valign="top">
       <img src="screenshots/05-study-session.png" alt="Study session with correct and missed buttons" width="100%"><br>
@@ -57,50 +39,49 @@ Making flashcards by hand from dense slides and chapter PDFs takes time that cou
     </td>
     <td width="33%" valign="top">
       <img src="screenshots/06-practice-mode.png" alt="Practice mode on cards that need mastering" width="100%"><br>
-      <b>Practice mode.</b> Builds a session from only the cards a student still needs to master. A correct answer forgives an earlier miss, so the list reflects what they struggle with now.
+      <b>Practice mode.</b> Brings back only the cards you have missed more often than you have gotten right. Each right answer erases an earlier miss, so the list shows what you struggle with now.
     </td>
   </tr>
 </table>
 
+## My part of Cardio
+
+**Tracking and studying.** I pushed to add performance tracking and planned it in short build cycles called sprints. After reworking how answers are saved so quick clicks all count, I built the study screens, practice mode and a live score.
+
+**Card generation.** To make cards more consistent, I rewrote the AI's instructions: one fact per card, with answers taken from your file. Cardio now reads over four times more of a document.
+
+**Polish and teamwork.** I added drag-and-drop upload, reviewed teammates' code and helped fix their setups. Error messages no longer expose private details.
+
+**A choice we made:** each card keeps a simple tally of right and missed answers. Practice mode needs nothing more to choose which cards to bring back, so we didn't store a history of every session.
+
+## How I used AI: it drove, I navigated
+
+In pair programming, the driver writes the code while the navigator reviews it and watches the bigger picture. With AI, my job was navigator. Our course set the bar: give the tool focused context, review its work hard and own what you keep.
+
+- **Gave it context.** GitHub Copilot and Claude Code worked from our sprint requirements and wrote code, including parts of the upload step that keeps your decks private. Claude helped review the design and draft prompts.
+- **Reviewed as a team.** After tests and type checks, changes went into pull requests (proposed updates), where teammates could catch issues and share what they thought.
+- **Caught what tests missed.** Flashcard decks shouldn't belong to a class, but code from Copilot filed each upload under one anyway. All the tests passed. A review with Claude caught the mistake and we fixed it, so now I check what code does, not just whether it passes.
+- **Chose the model.** Timing logs showed a deck took about 60 seconds on one model and about 5 on another. Making the faster one the default cut the wait from a minute to seconds.
+
 ## How it works
 
-An Angular frontend calls a layered FastAPI backend (routes, services, repositories) backed by PostgreSQL through SQLModel, and automated checks enforce full test coverage of the backend. Uploads go to a background job that extracts text from the PDF or slides and asks an OpenAI language model (GPT-4o mini, via Azure) to return structured flashcards, while the frontend shows progress until the deck is ready.
+An Angular front end talks to a FastAPI back end with a PostgreSQL database. When you upload a file, a background job pulls out the text and asks an OpenAI model (GPT-4o mini, via Azure) for flashcards. Automated checks require tests to cover all of the back-end code.
 
-## My role
+## Results and what's next
 
-- **Planning.** Performance tracking, which records what a student gets right or wrong, started as an optional extension in our Sprint 0 spec. I pushed to build it, and I wrote the user stories and its Sprint 2 tickets with acceptance criteria and dependencies.
-- **Performance tracking API.** Building on a teammate's first version, I rebuilt the API around explicit mark and unmark actions. Students mark each card correct or missed, with undo. Each card keeps running counts, updated atomically (two requests at once can't overwrite each other), and a mastery filter returns only new, missed, or mastered cards.
-- **Study and practice views (Angular).** The study session, the "practice cards that need mastering" mode, and the single-card and all-cards deck views, all wired to the tracking API.
-- **Per-session score.** I proposed and added a live tally ("5 right, 0 wrong, 0 to go") so a student sees how today's session went, not only lifetime totals.
-- **AI card generation.** I tested generation across repeated runs and different documents, then improved it for consistency, speed, and longer documents:
-  - Rewrote the prompt with rules (one fact per card, answers grounded in the uploaded text) and worked examples.
-  - Added structured output (a strict JSON schema, so every response has the same shape). Failures now show a clear error instead of silently falling back to weaker cards.
-  - Let the model read more than four times as much of a long document, and stopped padding short documents with filler cards.
-  - Added timing logs and a faster default model.
-- **Interface.** Teammate Kennedy created the base design. I extended it with drag-and-drop upload and refined it with gradients that hold up in light and dark mode, highlights, and centered, well-grouped layouts.
-- **Backend and teamwork.** API models (the data shapes the app validates), set listing, and an authenticated upload service so users can only reach their own sets, plus automated tests. I also reviewed teammates' pull requests (proposed code changes) and helped fix their development environments, including catching a lost-update risk in a teammate's first performance-tracking version.
+**Results.** We deployed it and demoed it to classmates and instructors after each of two sprints. Their feedback asked for performance tracking, support for full lecture slideshows and reading of text inside slide images. Reading more of each document was our answer to the slideshow request.
 
-## Decision, status, and what's next
+**Limits and next steps.** Card accuracy was never formally scored, so check cards against your notes. Long files are only partly read, a new deck has at most 10 cards, text inside images is skipped and files are capped at 10 MB. Those are the next things to fix.
 
-**Decision.** Our first implementation stored per-card counters. I kept that design, rebuilt the API around explicit mark and unmark actions with atomic updates, and closed the per-user state-table ticket because the counters already gave students the signal they needed.
-
-**Status.** Deployed on the course platform and demoed to classmates and instructors after each of two sprints. Their feedback confirmed students wanted performance tracking and asked for full slide decks and for reading content inside slide images. I widened how much of a document the model reads in response.
-
-**Limits.** Files are capped at 10 MB, text inside images is not read, counts are lifetime totals per card, and a study session restarts if you leave it. Cards were refined through repeated test runs on different documents but not formally evaluated, and generated cards can contain errors, so students should check them against their materials.
-
-**Next.** Reading text and exercises inside slide images, a higher file size limit, per-user history over time, saved sessions, and sorting cards by performance. Open questions: how consistent are cards across runs of the same document, and do they vary in accuracy by subject or by how a student words the focus prompt?
+The live app is offline because it ran on a class API key, so the video is the best way to see it. Source code is not public because this is a course and team project.
 
 ## Team
 
-Built with [Kennedy Cameron](https://github.com/Kennedy12202), [Aniqa Ali](https://github.com/aniqaali), and [Shruti Patel](https://github.com/p-shruti). I'm Gabrielle.
+Built with [Kennedy Cameron](https://github.com/Kennedy12202), [Aniqa Ali](https://github.com/aniqaali), and [Shruti Patel](https://github.com/p-shruti).
 
 ## Acknowledgments
 
-Thank you to [Kris Jordan](https://github.com/KrisJordan), who teaches COMP 423 at UNC Chapel Hill, for the course this project came out of.
-
-## About this page
-
-I used AI coding assistants (GitHub Copilot and Claude) as a pair, not an autopilot, and reviewed their output before merging. Source code is not public because this is a course and team project.
+Thank you to [Kris Jordan](https://github.com/KrisJordan), who teaches COMP 423, for the course and the website Cardio was built on.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
