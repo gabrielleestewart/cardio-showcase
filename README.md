@@ -1,6 +1,6 @@
 <a name="readme-top"></a>
 
-<img src="https://capsule-render.vercel.app/api?type=waving&height=140&color=7BAFD4&text=Cardio&fontColor=13294B&fontSize=48&fontAlignY=32&desc=AI%20flashcards%20from%20your%20course%20materials&descAlignY=55&section=header" alt="Cardio: AI flashcards from your course materials" width="100%">
+<img src="https://capsule-render.vercel.app/api?type=soft&height=140&color=13294B&text=Cardio&fontColor=FFFFFF&fontSize=48&fontAlignY=42&desc=AI%20flashcards%20from%20your%20course%20materials&descSize=18&descAlignY=72" alt="Cardio: AI flashcards from your course materials" width="100%">
 
 [![Gabrielle's LinkedIn][g-linkedin-shield]][gabrielle-linkedin-url]
 
